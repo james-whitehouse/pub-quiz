@@ -71,14 +71,14 @@ CSS = """
 html, body { width: 100%; } body { max-width: 170mm; margin: 0 auto !important; zoom: 0.92; font-family: Arial, Helvetica, sans-serif; color: #222; margin: 0; }
 .page { page-break-after: always; }
 .page:last-child { page-break-after: auto; }
-h1 { color: #F06C00; margin: 0 0 2mm; font-size: 20pt; }
-h2 { background: #F06C00; color: #fff; padding: 1.5mm 3mm; font-size: 12pt; margin: 4mm 0 2mm; }
-.team { border: 2px solid #F06C00; padding: 2mm 3mm; font-size: 12pt; margin-bottom: 2mm; }
+h1 { color: #A4101E; margin: 0 0 2mm; font-size: 22pt; font-family: Georgia, serif; text-align: center; }
+h2 { background: #0B3D2E; color: #F2C14E; font-family: Georgia, serif; border-bottom: 2px solid #A4101E; padding: 1.5mm 3mm; font-size: 12pt; margin: 4mm 0 2mm; }
+.team { border: 2px dashed #A4101E; padding: 2mm 3mm; font-size: 12pt; margin-bottom: 2mm; }
 .grid5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3mm; }
 .cell { border: 1px solid #ccc; padding: 1.5mm; min-width: 0; overflow: hidden; display: flex; flex-direction: column; }
 .cell img { width: 100%; height: 42mm; object-fit: contain; background: #fff; }
 .cell img.sq { object-fit: cover; }
-.num { font-weight: bold; color: #7F0441; font-size: 9pt; }
+.num { font-weight: bold; color: #A4101E; font-size: 9pt; }
 .ans { border-bottom: 1px solid #999; height: 8mm; margin-top: 1.5mm; }
 .clue { min-height: 16mm; display: flex; align-items: center; justify-content: center; text-align: center;
         font-weight: bold; font-size: 11pt; }
@@ -90,7 +90,7 @@ h2 { background: #F06C00; color: #fff; padding: 1.5mm 3mm; font-size: 12pt; marg
 .db.spaced { letter-spacing: 1px; }
 table { border-collapse: collapse; width: 100%; }
 td, th { border: 1px solid #999; padding: 2mm; font-size: 11pt; }
-th { background: #F06C00; color: #fff; }
+th { background: #0B3D2E; color: #F2C14E; }
 .small { font-size: 9pt; color: #555; }
 """
 
@@ -105,7 +105,7 @@ def build_handout(cats):
         cells = "".join(
             f"<div class='cell'><span class='num'>{letter}{i}</span>{render(i, clue)}<div class='ans'></div></div>"
             for i, (clue, _ans, _n) in enumerate(items, 1))
-        return f"<h2>{letter} · {html.escape(name)}</h2><div class='grid5'>{cells}</div>"
+        return f"<h2>★ {letter} · {html.escape(name)}</h2><div class='grid5'>{cells}</div>"
 
     def clue_text(i, c):
         return f"<div class='clue'>{html.escape(strip_md(c))}</div>"
@@ -113,7 +113,7 @@ def build_handout(cats):
     img = lambda prefix: (lambda i, c: f"<img src='{IMG}/{prefix}{i}.jpg' alt=''>")
     f_files = sorted(p.name for p in (ROOT / "assets/images").glob("f[1-5]-*.jpg") if "-full" not in p.name)
     front = (
-        "<div class='page'><h1>Christmas Table Round</h1>"
+        "<div class='page'><h1>❄ 🎄 Christmas Table Round 🎄 ❄</h1>"
         "<div class='team'>Team name: ____________________________________</div>"
         "<p class='small'>Work on this throughout the quiz. 30 points. Handed in before the speed round.</p>"
         + section("A", img("a"))
