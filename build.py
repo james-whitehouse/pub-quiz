@@ -68,14 +68,14 @@ TEXT_CLUE = re.compile(r"^`?(.+?)`?$")
 CSS = """
 @page { size: A4; margin: 12mm; }
 * { box-sizing: border-box; }
-body { font-family: Arial, Helvetica, sans-serif; color: #222; margin: 0; }
+html, body { width: 100%; } body { font-family: Arial, Helvetica, sans-serif; color: #222; margin: 0; }
 .page { page-break-after: always; }
 .page:last-child { page-break-after: auto; }
 h1 { color: #F06C00; margin: 0 0 2mm; font-size: 20pt; }
 h2 { background: #F06C00; color: #fff; padding: 1.5mm 3mm; font-size: 12pt; margin: 4mm 0 2mm; }
 .team { border: 2px solid #F06C00; padding: 2mm 3mm; font-size: 12pt; margin-bottom: 2mm; }
-.grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3mm; }
-.cell { border: 1px solid #ccc; padding: 1.5mm; display: flex; flex-direction: column; }
+.grid5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3mm; }
+.cell { border: 1px solid #ccc; padding: 1.5mm; min-width: 0; overflow: hidden; display: flex; flex-direction: column; }
 .cell img { width: 100%; height: 42mm; object-fit: contain; background: #fff; }
 .cell img.sq { object-fit: cover; }
 .num { font-weight: bold; color: #7F0441; font-size: 9pt; }
