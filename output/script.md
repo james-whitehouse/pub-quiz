@@ -96,8 +96,8 @@ Play about 10 seconds of each intro, twice. 1 point for the title, 1 bonus point
 6. "Step into Christmas" – Elton John
 7. "Driving Home for Christmas" – Chris Rea
 8. "Stay Another Day" – East 17
-9. "Wonderful Christmastime" – Paul McCartney
-10. "Merry Christmas Everyone" – Shakin' Stevens
+9. "Mistletoe" – Justin Bieber
+10. "River" – Joni Mitchell
 
 ## Round 5 – Speed round
 

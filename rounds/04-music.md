@@ -28,10 +28,10 @@ Status: DRAFT, for James to review. Play about 10 seconds of each intro. Point f
 **Notes:** Christmas No.1 in 1994 (intro is a cappella, so it's harder)
 
 ## Q9
-**A:** "Wonderful Christmastime" – Paul McCartney
+**A:** "Mistletoe" – Justin Bieber
 
 ## Q10
-**A:** "Merry Christmas Everyone" – Shakin' Stevens
+**A:** "River" – Joni Mitchell
 
 # Tiebreaker
 **Q:** In what year did Oslo begin its annual gift of a Christmas tree to Trafalgar Square? Closest year wins.
