@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Speed Round</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; font-family: Arial, Helvetica, sans-serif;
+         background: #F06C00; color: #fff; text-align: center; }
+  header { padding: 2vh 4vw; display: flex; justify-content: space-between; font-size: 4vh; font-weight: bold; }
+  main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 6vw; }
+  #num { font-size: 6vh; opacity: .8; }
+  #q { font-size: 7vh; font-weight: bold; line-height: 1.2; margin-top: 2vh; }
+  #a { font-size: 6vh; margin-top: 4vh; color: #FFE7CC; }
+  #bar { height: 2vh; background: rgba(255,255,255,.3); }
+  #fill { height: 100%; width: 0; background: #fff; }
+  footer { padding: 2vh; font-size: 2.2vh; opacity: .85; }
+  kbd { background: rgba(0,0,0,.2); padding: 2px 8px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header><span id="mode">Speed Round</span><span id="clock">1:40</span></header>
+<main>
+  <div id="num"></div>
+  <div id="q">20 questions · 5 seconds each</div>
+  <div id="a"></div>
+</main>
+<div id="bar"><div id="fill"></div></div>
+<footer><kbd>Space</kbd> start / pause &nbsp; <kbd>R</kbd> answers mode &nbsp; <kbd>←</kbd><kbd>→</kbd> step &nbsp; <kbd>F</kbd> fullscreen</footer>
+<script>
+const SECONDS_PER_Q = 5;
+const QS = [
+  ["How many reindeer pull Santa's sleigh, not counting Rudolph?", "8"],
+  ["What colour are mistletoe berries?", "White"],
+  ["In which modern-day country was St Nicholas born?", "Turkey"],
+  ["In the song, what did my true love give me on the fifth day?", "Five gold rings"],
+  ["What is the German word for Christmas?", "Weihnachten"],
+  ["Which Christmas plant has red leaves often mistaken for flowers?", "Poinsettia"],
+  ["What is Scrooge's first name?", "Ebenezer"],
+  ["Who is the youngest Cratchit child in A Christmas Carol?", "Tiny Tim"],
+  ["In which country did the tradition of the Christmas tree begin?", "Germany"],
+  ["Which ghost visits Scrooge first?", "Jacob Marley"],
+  ["What is the main ingredient of mince pie filling?", "Dried fruit (accept mincemeat)"],
+  ["How many points does a snowflake have?", "6"],
+  ["What is the name of the Grinch's dog?", "Max"],
+  ["Which fizzy drink brand's lorries appear in a famous Christmas advert?", "Coca-Cola"],
+  ["Frankincense, myrrh and what else?", "Gold"],
+  ["Traditionally, decorations should come down by which night?", "Twelfth Night (accept 5 or 6 Jan)"],
+  ["What is the name of Santa's wife?", "Mrs Claus"],
+  ["The X in 'Xmas' comes from which Greek letter?", "Chi"],
+  ["Which reindeer shares its name with a god of love?", "Cupid"],
+  ["In Australia, is Christmas in summer or winter?", "Summer"],
+];
+const $ = id => document.getElementById(id);
+let i = -1, reveal = false, running = false, t0 = 0, elapsed = 0, raf;
+
+function show() {
+  if (i < 0) { $('num').textContent = ''; $('q').textContent = '20 questions · 5 seconds each'; $('a').textContent = ''; return; }
+  if (i >= QS.length) { $('num').textContent = ''; $('q').textContent = reveal ? 'That\u2019s all the answers!' : 'Pens down!'; $('a').textContent = ''; return; }
+  $('num').textContent = `Question ${i + 1} of ${QS.length}`;
+  $('q').textContent = QS[i][0];
+  $('a').textContent = reveal ? QS[i][1] : '';
+}
+function tick() {
+  const total = SECONDS_PER_Q * QS.length;
+  const s = elapsed + (running ? (performance.now() - t0) / 1000 : 0);
+  if (s >= total) { running = false; i = QS.length; $('clock').textContent = '0:00'; $('fill').style.width = '100%'; show(); return; }
+  const qi = Math.floor(s / SECONDS_PER_Q);
+  if (qi !== i) { i = qi; show(); }
+  const left = Math.ceil(total - s);
+  $('clock').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  $('fill').style.width = `${((s % SECONDS_PER_Q) / SECONDS_PER_Q) * 100}%`;
+  if (running) raf = requestAnimationFrame(tick);
+}
+document.addEventListener('keydown', e => {
+  if (e.key === ' ') {
+    e.preventDefault();
+    if (reveal) return;
+    if (running) { elapsed += (performance.now() - t0) / 1000; running = false; cancelAnimationFrame(raf); }
+    else if (i < QS.length) { t0 = performance.now(); running = true; tick(); }
+  } else if (e.key === 'r' || e.key === 'R') {
+    running = false; cancelAnimationFrame(raf); reveal = true; i = 0;
+    $('mode').textContent = 'Answers'; $('clock').textContent = ''; $('fill').style.width = '0'; show();
+  } else if (reveal && e.key === 'ArrowRight') { i = Math.min(i + 1, QS.length); show(); }
+  else if (reveal && e.key === 'ArrowLeft') { i = Math.max(i - 1, 0); show(); }
+  else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+});
+show();
+</script>
+</body>
+</html>
