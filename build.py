@@ -66,9 +66,9 @@ DINGBATS = [
 TEXT_CLUE = re.compile(r"^`?(.+?)`?$")
 
 CSS = """
-@page { size: A4; margin: 12mm; }
+@page { size: A4; margin: 15mm; }
 * { box-sizing: border-box; }
-html, body { width: 100%; } body { font-family: Arial, Helvetica, sans-serif; color: #222; margin: 0; }
+html, body { width: 100%; } body { max-width: 170mm; margin: 0 auto !important; zoom: 0.92; font-family: Arial, Helvetica, sans-serif; color: #222; margin: 0; }
 .page { page-break-after: always; }
 .page:last-child { page-break-after: auto; }
 h1 { color: #F06C00; margin: 0 0 2mm; font-size: 20pt; }
