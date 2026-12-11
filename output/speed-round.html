@@ -6,20 +6,24 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; height: 100vh; display: flex; flex-direction: column; font-family: Arial, Helvetica, sans-serif;
-         background: #F06C00; color: #fff; text-align: center; }
+         background: radial-gradient(circle at 50% 30%, #145a43, #0B3D2E 70%); color: #fff; overflow: hidden; text-align: center; }
   header { padding: 2vh 4vw; display: flex; justify-content: space-between; font-size: 4vh; font-weight: bold; }
   main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 6vw; }
   #num { font-size: 6vh; opacity: .8; }
-  #q { font-size: 7vh; font-weight: bold; line-height: 1.2; margin-top: 2vh; }
-  #a { font-size: 6vh; margin-top: 4vh; color: #FFE7CC; }
-  #bar { height: 2vh; background: rgba(255,255,255,.3); }
-  #fill { height: 100%; width: 0; background: #fff; }
+  #q { font-size: 7vh; font-weight: bold; font-family: Georgia, serif; line-height: 1.2; margin-top: 2vh; }
+  #a { font-size: 6vh; margin-top: 4vh; color: #F2C14E; font-weight: bold; }
+  #mode, #clock { color: #F2C14E; font-family: Georgia, serif; }
+  #num { color: #F2C14E; }
+  .flake { position: fixed; top: -5vh; color: #fff; opacity: .7; pointer-events: none; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  #bar { height: 2vh; background: rgba(255,255,255,.2); border-top: 3px solid #F2C14E; }
+  #fill { height: 100%; width: 0; background: repeating-linear-gradient(45deg, #A4101E 0 20px, #fff 20px 40px); }
   footer { padding: 2vh; font-size: 2.2vh; opacity: .85; }
   kbd { background: rgba(0,0,0,.2); padding: 2px 8px; border-radius: 4px; }
 </style>
 </head>
 <body>
-<header><span id="mode">Speed Round</span><span id="clock">1:40</span></header>
+<header><span id="mode">🎄 Speed Round</span><span id="clock">1:40</span></header>
 <main>
   <div id="num"></div>
   <div id="q">20 questions · 5 seconds each</div>
@@ -80,11 +84,17 @@ document.addEventListener('keydown', e => {
     else if (i < QS.length) { t0 = performance.now(); running = true; tick(); }
   } else if (e.key === 'r' || e.key === 'R') {
     running = false; cancelAnimationFrame(raf); reveal = true; i = 0;
-    $('mode').textContent = 'Answers'; $('clock').textContent = ''; $('fill').style.width = '0'; show();
+    $('mode').textContent = '🎁 Answers'; $('clock').textContent = ''; $('fill').style.width = '0'; show();
   } else if (reveal && e.key === 'ArrowRight') { i = Math.min(i + 1, QS.length); show(); }
   else if (reveal && e.key === 'ArrowLeft') { i = Math.max(i - 1, 0); show(); }
   else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
 });
+for (let k = 0; k < 40; k++) {
+  const f = document.createElement('div'); f.className = 'flake'; f.textContent = '❄';
+  f.style.left = Math.random() * 100 + 'vw'; f.style.fontSize = (1 + Math.random() * 2.5) + 'vh';
+  f.style.animationDuration = (8 + Math.random() * 12) + 's'; f.style.animationDelay = (-Math.random() * 20) + 's';
+  document.body.appendChild(f);
+}
 show();
 </script>
 </body>
