@@ -98,11 +98,7 @@ def grid(title, items, images=None, clues=None):
 def main():
     r1 = build.qa_blocks(build.R / "01-general.md")
     r4 = build.qa_blocks(build.R / "04-music.md")
-    average = [
-        tuple(line.split(". ", 1)[1].rsplit(" - ", 1))
-        for line in (build.R / "06-distinctly_average.md").read_text().splitlines()
-        if line.strip()
-    ]
+    average = build.distinctly_average()
     cats = build.table_round()
     tq, ta = build.tiebreaker()
 

@@ -74,6 +74,31 @@ class DeckRoundOrderTest(unittest.TestCase):
         self.assertIn("Round 4: Christmas music intros", sheets)
         self.assertIn("Round 5: Speed round", sheets)
 
+    def test_quizmaster_script_matches_the_rounds_and_printing_materials(self):
+        with tempfile.TemporaryDirectory() as directory:
+            original_out = build.OUT
+            try:
+                build.OUT = Path(directory)
+                build.main()
+                script = (build.OUT / "script.md").read_text()
+            finally:
+                build.OUT = original_out
+
+        self.assertTrue("Round 2: Distinctly Average" in script)
+        self.assertTrue("## Round 2 – Distinctly Average" in script)
+        self.assertFalse("Sainsbury's & Argos" in script)
+        self.assertFalse("John James and Mary Ann Sainsbury" in script)
+        for question, answer in [
+            ("How many Sainsbury's stores are there?", "1573"),
+            ("height (in cm) of the tallest man ever?", "272"),
+            ("most ever Christmas lights", "601,736"),
+            ("how far away is Voyager 1", "25.9 billion"),
+        ]:
+            self.assertTrue(any(question in line for line in script.splitlines()))
+            self.assertIn(f"→ *{answer}*", script)
+        self.assertTrue("included in the answer sheets" in script)
+        self.assertFalse("Print one table round handout" in script)
+
 
 if __name__ == "__main__":
     unittest.main()
