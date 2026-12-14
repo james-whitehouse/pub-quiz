@@ -113,7 +113,7 @@ def build_handout(cats):
     img = lambda prefix: (lambda i, c: f"<img src='{IMG}/{prefix}{i}.jpg' alt=''>")
     f_files = sorted(p.name for p in (ROOT / "assets/images").glob("f[1-5]-*.jpg") if "-full" not in p.name)
     front = (
-        "<div class='page'><h1>❄ 🎄 Christmas Table Round 🎄 ❄</h1>"
+        "<div class='page'><h1>❄ 🎄 Round 3: Christmas Table Round 🎄 ❄</h1>"
         "<div class='team'>Team name: ____________________________________</div>"
         "<p class='small'>Work on this throughout the quiz. 30 points. Handed in before the speed round.</p>"
         + section("A", img("a"))
@@ -130,11 +130,15 @@ def build_handout(cats):
           "D: Christmas films and songs · E: Christmas dinner, missing vowels · F: What is it?</p></div>"
     )
     (OUT / "table-round.html").write_text(page("Table round", front + back))
+    return front + back
 
 
-def build_answer_sheets(rounds):
+def build_answer_sheets(rounds, table_handout):
     pages = []
     for num, name, n in rounds:
+        if num == 3:
+            pages.append(table_handout)
+            continue
         rows = "".join(f"<tr><td style='width:12mm'>{i}</td><td style='height:9.5mm'></td></tr>" for i in range(1, n + 1))
         pages.append(f"<div class='page'><h1>Round {num}: {html.escape(name)}</h1>"
                      f"<div class='team'>Team name: ____________________________________</div>"
@@ -209,9 +213,10 @@ def main():
     cats = table_round()
     assert len(r1) == 10 and len(r2) == 10 and len(r4) == 10 and len(r5) == 20, (len(r1), len(r2), len(r4), len(r5))
     assert sorted(cats) == list("ABCDEF") and all(len(v[1]) == 5 for v in cats.values())
-    build_handout(cats)
+    table_handout = build_handout(cats)
     build_answer_sheets([(1, "General knowledge", 10), (2, "Distinctly Average", 4),
-                         (4, "Christmas music intros (title + artist)", 10), (5, "Speed round", 20)])
+                         (3, "Table round", 30), (4, "Christmas music intros (title + artist)", 10),
+                         (5, "Speed round", 20)], table_handout)
     build_tally(["R1", "R2", "R3 Table", "R4 Music", "R5 Speed"])
     build_script(r1, r2, cats, r4, r5)
     print("Built: table-round.html, answer-sheets.html, tally.html, script.md")

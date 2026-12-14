@@ -28,12 +28,12 @@ class DeckRoundOrderTest(unittest.TestCase):
             slide for slide in slides
             if any(f"Round {number}\n" in slide for number in range(1, 7))
             and "Question" not in slide
-            and "Table round" not in slide
         ]
-        self.assertEqual(len(round_titles), 4)
+        self.assertEqual(len(round_titles), 5)
         for slide, label in zip(round_titles, [
             "Round 1\nGeneral knowledge",
             "Round 2\nDistinctly Average",
+            "Round 3\nTable round",
             "Round 4\nChristmas music intros",
             "Round 5\nSpeed round",
         ]):
@@ -67,6 +67,10 @@ class DeckRoundOrderTest(unittest.TestCase):
         average_page = sheets.split("Round 2: Distinctly Average", 1)[1].split("</div><div class='page'>", 1)[0]
         self.assertEqual(average_page.count("<tr>"), 4)
         self.assertIn("Score: ______ / 4", average_page)
+        self.assertIn("Round 3: Christmas Table Round", sheets)
+        table_pages = sheets.split("Round 3: Christmas Table Round", 1)[1].split("Round 4: Christmas music intros", 1)[0]
+        self.assertEqual(table_pages.count("<div class='ans'></div>"), 30)
+        self.assertIn("../assets/images/a1.jpg", table_pages)
         self.assertIn("Round 4: Christmas music intros", sheets)
         self.assertIn("Round 5: Speed round", sheets)
 

@@ -122,6 +122,7 @@ def main():
     big_slide("Round 2", "Distinctly Average")
     for i, (q, _a) in enumerate(average, 1):
         question(f"Question {i}", q)
+    big_slide("Round 3", "Table round — work on your handout throughout")
     big_slide("Round 4", "Christmas music intros", deco="🎵")
     for i in range(1, 11):
         s = new_slide()
