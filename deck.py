@@ -99,6 +99,11 @@ def main():
     r1 = build.qa_blocks(build.R / "01-general.md")
     r2 = build.qa_blocks(build.R / "02-sainsburys.md")
     r4 = build.qa_blocks(build.R / "04-music.md")
+    average = [
+        tuple(line.split(". ", 1)[1].rsplit(" - ", 1))
+        for line in (build.R / "06-distinctly_average.md").read_text().splitlines()
+        if line.strip()
+    ]
     cats = build.table_round()
     tq, ta = build.tiebreaker()
 
@@ -115,24 +120,29 @@ def main():
     big_slide("Round 1", "General knowledge")
     for i, (q, _a) in enumerate(r1, 1):
         question(f"Question {i}", q)
-    big_slide("Round 2", "Sainsbury's & Argos")
+    big_slide("Round 2", "Distinctly Average")
+    for i, (q, _a) in enumerate(average, 1):
+        question(f"Question {i}", q)
+    big_slide("Round 3", "Sainsbury's & Argos")
     for i, (q, _a) in enumerate(r2, 1):
         question(f"Question {i}", q)
-    big_slide("Round 4", "Christmas music intros", deco="🎵")
+    big_slide("Round 5", "Christmas music intros", deco="🎵")
     for i in range(1, 11):
         s = new_slide()
         text(s, "🔔", 0, 1.5, W, 1.2, 60, GOLD)
         text(s, f"Song {i}", 0, 2.8, W, 1.5, 80, WHITE, True, TITLE_FONT)
         text(s, "Title + artist", 0, 4.4, W, 0.8, 28, GOLD, font=TITLE_FONT)
-    big_slide("Round 5", "Speed round", deco="⏱")
+    big_slide("Round 6", "Speed round", deco="⏱")
     big_slide("Answers", "Swap sheets with the team next to you", deco="🎁")
 
     for i, (q, a) in enumerate(r1, 1):
         question(f"Round 1 · Question {i}", q, a)
-    for i, (q, a) in enumerate(r2, 1):
+    for i, (q, a) in enumerate(average, 1):
         question(f"Round 2 · Question {i}", q, a)
+    for i, (q, a) in enumerate(r2, 1):
+        question(f"Round 3 · Question {i}", q, a)
     s = new_slide(snow=False)
-    heading(s, "Round 4 · Music intros")
+    heading(s, "Round 5 · Music intros")
     for i, (_q, a) in enumerate(r4):
         col, row = divmod(i, 5)
         text(s, f"{i + 1}.  {a}", 0.7 + col * 6.1, 2.0 + row * 0.95, 5.9, 0.9, 20, WHITE, align=PP_ALIGN.LEFT)
@@ -140,11 +150,11 @@ def main():
     for letter, (name, items) in cats.items():
         labelled = [(f"{letter}{i}", a) for i, (_c, a, _n) in enumerate(items, 1)]
         if letter == "A":
-            grid(f"Table round {letter} · {name}", labelled, images=[IMG / f"a{i}.jpg" for i in range(1, 6)])
+            grid(f"Round 4 · Table round {letter} · {name}", labelled, images=[IMG / f"a{i}.jpg" for i in range(1, 6)])
         elif letter == "F":
-            grid(f"Table round {letter} · {name}", labelled, images=sorted(IMG.glob("f[1-5]-*-full.jpg")))
+            grid(f"Round 4 · Table round {letter} · {name}", labelled, images=sorted(IMG.glob("f[1-5]-*-full.jpg")))
         else:
-            grid(f"Table round {letter} · {name}", labelled, clues=[build.strip_md(c) for c, _a, _n in items])
+            grid(f"Round 4 · Table round {letter} · {name}", labelled, clues=[build.strip_md(c) for c, _a, _n in items])
 
     question("Tiebreaker", tq, ta.split(" (")[0])
     big_slide("Merry Christmas!", "Thanks for playing", deco="🎅")
