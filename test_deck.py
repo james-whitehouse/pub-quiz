@@ -4,6 +4,7 @@ from pathlib import Path
 
 from pptx import Presentation
 
+import build
 import deck
 
 
@@ -29,13 +30,12 @@ class DeckRoundOrderTest(unittest.TestCase):
             and "Question" not in slide
             and "Table round" not in slide
         ]
-        self.assertEqual(len(round_titles), 5)
+        self.assertEqual(len(round_titles), 4)
         for slide, label in zip(round_titles, [
             "Round 1\nGeneral knowledge",
             "Round 2\nDistinctly Average",
-            "Round 3\nSainsbury's & Argos",
-            "Round 5\nChristmas music intros",
-            "Round 6\nSpeed round",
+            "Round 4\nChristmas music intros",
+            "Round 5\nSpeed round",
         ]):
             self.assertIn(label, slide)
 
@@ -47,9 +47,28 @@ class DeckRoundOrderTest(unittest.TestCase):
         ]:
             self.assertEqual(sum(question in slide for slide in slides), 2)
             self.assertTrue(any(question in slide and answer in slide for slide in slides))
-        self.assertTrue(any("Round 3 · Question 1" in slide for slide in slides))
-        self.assertTrue(any("Round 4 · Table round" in slide for slide in slides))
-        self.assertTrue(any("Round 5 · Music intros" in slide for slide in slides))
+        self.assertFalse(any("John James and Mary Ann Sainsbury" in slide for slide in slides))
+        self.assertFalse(any("Sainsbury's & Argos" in slide for slide in slides))
+        self.assertTrue(any("Round 3 · Table round" in slide for slide in slides))
+        self.assertTrue(any("Round 4 · Music intros" in slide for slide in slides))
+
+    def test_answer_sheets_include_four_distinctly_average_answers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            original_out = build.OUT
+            try:
+                build.OUT = Path(directory)
+                build.main()
+                sheets = (build.OUT / "answer-sheets.html").read_text()
+            finally:
+                build.OUT = original_out
+
+        self.assertIn("Round 2: Distinctly Average", sheets)
+        self.assertNotIn("Sainsbury", sheets)
+        average_page = sheets.split("Round 2: Distinctly Average", 1)[1].split("</div><div class='page'>", 1)[0]
+        self.assertEqual(average_page.count("<tr>"), 4)
+        self.assertIn("Score: ______ / 4", average_page)
+        self.assertIn("Round 4: Christmas music intros", sheets)
+        self.assertIn("Round 5: Speed round", sheets)
 
 
 if __name__ == "__main__":

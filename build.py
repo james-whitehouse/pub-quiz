@@ -210,7 +210,7 @@ def main():
     assert len(r1) == 10 and len(r2) == 10 and len(r4) == 10 and len(r5) == 20, (len(r1), len(r2), len(r4), len(r5))
     assert sorted(cats) == list("ABCDEF") and all(len(v[1]) == 5 for v in cats.values())
     build_handout(cats)
-    build_answer_sheets([(1, "General knowledge", 10), (2, "Sainsbury's & Argos", 10),
+    build_answer_sheets([(1, "General knowledge", 10), (2, "Distinctly Average", 4),
                          (4, "Christmas music intros (title + artist)", 10), (5, "Speed round", 20)])
     build_tally(["R1", "R2", "R3 Table", "R4 Music", "R5 Speed"])
     build_script(r1, r2, cats, r4, r5)
