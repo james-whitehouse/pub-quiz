@@ -77,6 +77,9 @@ h2 { background: #0B3D2E; color: #F2C14E; font-family: Georgia, serif; border-bo
 .grid5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3mm; }
 .cell { border: 1px solid #ccc; padding: 1.5mm; min-width: 0; overflow: hidden; display: flex; flex-direction: column; }
 .cell img { width: 100%; height: 42mm; object-fit: contain; background: #fff; }
+.films { display: flex; flex-wrap: wrap; justify-content: center; gap: 3mm; }
+.films .cell { width: calc((100% - 6mm) / 3); }
+.films .cell img { height: 52mm; }
 .cell img.sq { object-fit: cover; }
 .num { font-weight: bold; color: #A4101E; font-size: 9pt; }
 .ans { border-bottom: 1px solid #999; height: 8mm; margin-top: 1.5mm; }
@@ -100,12 +103,12 @@ def page(title, body):
 
 
 def build_handout(cats):
-    def section(letter, render):
+    def section(letter, render, grid="grid5"):
         name, items = cats[letter]
         cells = "".join(
             f"<div class='cell'><span class='num'>{letter}{i}</span>{render(i, clue)}<div class='ans'></div></div>"
             for i, (clue, _ans, _n) in enumerate(items, 1))
-        return f"<h2>★ {letter} · {html.escape(name)}</h2><div class='grid5'>{cells}</div>"
+        return f"<h2>★ {letter} · {html.escape(name)}</h2><div class='{grid}'>{cells}</div>"
 
     def clue_text(i, c):
         return f"<div class='clue'>{html.escape(strip_md(c))}</div>"
@@ -116,7 +119,7 @@ def build_handout(cats):
         "<div class='page'><h1>❄ 🎄 Christmas Table Round 🎄 ❄</h1>"
         "<div class='team'>Team name: ____________________________________</div>"
         "<p class='small'>Work on this throughout the quiz. 30 points. Handed in before the speed round.</p>"
-        + section("A", img("a"))
+        + section("A", img("a"), grid="films")
         + section("B", lambda i, c: f"<div class='clue'>{DINGBATS[i - 1]}</div>")
         + section("C", clue_text)
         + "</div>"
@@ -134,11 +137,12 @@ def build_handout(cats):
 
 def build_answer_sheets(rounds):
     pages = []
-    for num, name, n in rounds:
+    for num, name, n, *maxpts in rounds:
+        total = maxpts[0] if maxpts else n
         rows = "".join(f"<tr><td style='width:12mm'>{i}</td><td style='height:9.5mm'></td></tr>" for i in range(1, n + 1))
         pages.append(f"<div class='page'><h1>Round {num}: {html.escape(name)}</h1>"
                      f"<div class='team'>Team name: ____________________________________</div>"
-                     f"<table>{rows}</table><p class='small'>Score: ______ / {n}</p></div>")
+                     f"<table>{rows}</table><p class='small'>Score: ______ / {total}</p></div>")
     (OUT / "answer-sheets.html").write_text(page("Answer sheets", "".join(pages)))
 
 
@@ -149,6 +153,12 @@ def build_tally(cols):
     body = (f"<div class='page'><h1>Scores</h1><table><tr>{head}</tr>{rows}</table>"
             f"<p><b>Tiebreaker:</b> {html.escape(tq)}</p></div>")
     (OUT / "tally.html").write_text(page("Tally", body))
+
+
+def distinctly_average():
+    """Parse rounds/06 lines of the form '1. Question - answer'."""
+    return [tuple(line.split(". ", 1)[1].rsplit(" - ", 1))
+            for line in (R / "06-distinctly_average.md").read_text().splitlines() if line.strip()]
 
 
 def build_script(r1, r2, cats, r4, r5):
@@ -162,7 +172,7 @@ def build_script(r1, r2, cats, r4, r5):
          "| Time | What |", "|---|---|",
          "| 0:00 | Welcome, teams, hand out table round sheets |",
          "| 0:05 | Round 1: General knowledge (read aloud) |",
-         "| 0:15 | Round 2: Sainsbury's & Argos (deck) |",
+         "| 0:15 | Round 2: Distinctly Average (deck) |",
          "| 0:25 | Swap and mark rounds 1–2 |",
          "| 0:30 | Round 4: Christmas music intros (deck + audio) |",
          "| 0:40 | Collect table round sheets. Round 5: Speed round (`speed-round.html`) |",
@@ -174,12 +184,13 @@ def build_script(r1, r2, cats, r4, r5):
     for i, (q, a) in enumerate(r1, 1):
         L += [f"**{i}.** {q}  ", f"→ *{a}*", ""]
 
-    L += ["## Round 2 – Sainsbury's & Argos (questions on the deck)", ""]
+    L += ["## Round 2 – Distinctly Average (questions on the deck)", "",
+          "Numeric answers. 1 point per question to the team(s) closest to the answer.", ""]
     for i, (q, a) in enumerate(r2, 1):
         L += [f"**{i}.** {q}  ", f"→ *{a}*", ""]
 
     L += ["## Round 4 – Christmas music intros", "",
-          "Play about 10 seconds of each intro, twice. 1 point for the title, 1 bonus point for the artist (20 max).", ""]
+          "Play about 5 seconds of each intro, twice. 1 point for the title, 1 bonus point for the artist (20 max).", ""]
     for i, (_q, a) in enumerate(r4, 1):
         L += [f"{i}. {a}"]
     L += [""]
@@ -203,15 +214,15 @@ def build_script(r1, r2, cats, r4, r5):
 
 def main():
     r1 = qa_blocks(R / "01-general.md")
-    r2 = qa_blocks(R / "02-sainsburys.md")
+    r2 = distinctly_average()
     r4 = qa_blocks(R / "04-music.md")
     r5 = numbered((R / "05-speed.md").read_text())
     cats = table_round()
-    assert len(r1) == 10 and len(r2) == 10 and len(r4) == 10 and len(r5) == 20, (len(r1), len(r2), len(r4), len(r5))
+    assert len(r1) == 10 and len(r2) == 4 and len(r4) == 10 and len(r5) == 20, (len(r1), len(r2), len(r4), len(r5))
     assert sorted(cats) == list("ABCDEF") and all(len(v[1]) == 5 for v in cats.values())
     build_handout(cats)
     build_answer_sheets([(1, "General knowledge", 10), (2, "Distinctly Average", 4),
-                         (4, "Christmas music intros (title + artist)", 10), (5, "Speed round", 20)])
+                         (4, "Christmas music intros (title + artist)", 10, 20), (5, "Speed round", 20)])
     build_tally(["R1", "R2", "R3 Table", "R4 Music", "R5 Speed"])
     build_script(r1, r2, cats, r4, r5)
     print("Built: table-round.html, answer-sheets.html, tally.html, script.md")

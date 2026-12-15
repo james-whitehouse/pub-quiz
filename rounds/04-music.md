@@ -1,6 +1,6 @@
 # Round 4 – Christmas music intros (slides + audio)
 
-Status: DRAFT, for James to review. Play about 10 seconds of each intro. Point for the song title, bonus point for the artist.
+Status: DRAFT, for James to review. Play about 5 seconds of each intro. Point for the song title, bonus point for the artist.
 
 ## Q1
 **A:** "All I Want for Christmas Is You" – Mariah Carey
@@ -25,7 +25,7 @@ Status: DRAFT, for James to review. Play about 10 seconds of each intro. Point f
 
 ## Q8
 **A:** "Stay Another Day" – East 17
-**Notes:** Christmas No.1 in 1994 (intro is a cappella, so it's harder)
+**Notes:** Christmas No.1 in 1994
 
 ## Q9
 **A:** "Mistletoe" – Justin Bieber
