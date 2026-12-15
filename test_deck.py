@@ -67,10 +67,10 @@ class DeckRoundOrderTest(unittest.TestCase):
         average_page = sheets.split("Round 2: Distinctly Average", 1)[1].split("</div><div class='page'>", 1)[0]
         self.assertEqual(average_page.count("<tr>"), 4)
         self.assertIn("Score: ______ / 4", average_page)
-        self.assertIn("Round 3: Christmas Table Round", sheets)
-        table_pages = sheets.split("Round 3: Christmas Table Round", 1)[1].split("Round 4: Christmas music intros", 1)[0]
-        self.assertEqual(table_pages.count("<div class='ans'></div>"), 30)
-        self.assertIn("../assets/images/a1.jpg", table_pages)
+        self.assertNotIn("Table Round", sheets)
+        first_page = sheets.split("</div><div class='page'>", 1)[0]
+        self.assertIn("Round 1: General knowledge", first_page)
+        self.assertIn("Round 2: Distinctly Average", first_page)
         self.assertIn("Round 4: Christmas music intros", sheets)
         self.assertIn("Round 5: Speed round", sheets)
 
@@ -96,8 +96,7 @@ class DeckRoundOrderTest(unittest.TestCase):
         ]:
             self.assertTrue(any(question in line for line in script.splitlines()))
             self.assertIn(f"→ *{answer}*", script)
-        self.assertTrue("included in the answer sheets" in script)
-        self.assertFalse("Print one table round handout" in script)
+        self.assertTrue("Print one table round handout" in script)
 
 
 if __name__ == "__main__":
